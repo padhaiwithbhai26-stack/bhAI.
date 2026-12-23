@@ -4,6 +4,546 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b50">
+<title>bhAI — Your Smart Study Companion</title>
+<style>
+:root {
+  --blue:#2864ed; --purple:#783cf0; --dark:#101b50;
+  --bg:#f4f6ff; --card:#fff; --muted:#77809b;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--dark)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.brand{font-size:29px;font-weight:900;letter-spacing:-1.5px}
+.brand span{background:linear-gradient(90deg,#2587f7,#9039ed);background-clip:text;color:transparent}
+.logo{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:white;font-weight:bold;background:linear-gradient(135deg,#1598ed,#7835eb)}
+.primary{background:linear-gradient(100deg,var(--blue),var(--purple));color:white;border-radius:12px;padding:12px 18px;font-weight:700}
+.secondary{background:#edf1ff;color:var(--blue);border-radius:10px;padding:10px 14px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.card{background:var(--card);border:1px solid #e8eafa;border-radius:18px;padding:19px;box-shadow:0 5px 20px #182d6510}
+.field{width:100%;padding:13px;border:1px solid #dfe4f3;border-radius:11px;background:#fafbff;outline:none;margin:7px 0}
+.field:focus{border-color:var(--blue)}
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 10% 10%,#d5e7ff,transparent 40%),radial-gradient(circle at 90% 90%,#e7d7ff,transparent 40%),#f9faff}
+.authbox{width:100%;max-width:430px;background:white;border-radius:25px;padding:30px;box-shadow:0 20px 60px #293b8018}
+.authbox .logo{margin:auto;width:65px;height:65px;font-size:23px}
+#app{min-height:100vh}
+header{height:72px;background:white;border-bottom:1px solid #e8eafa;display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:5}
+.layout{display:flex;max-width:1450px;margin:auto}
+.sidebar{width:235px;padding:20px 14px;flex-shrink:0}
+.nav{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;padding:13px;border-radius:11px;color:#626d8d;margin:3px 0;font-weight:600}
+.nav.active,.nav:hover{background:#eaf0ff;color:var(--blue)}
+main{padding:28px;flex:1;min-width:0}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.feature{display:flex;gap:14px;align-items:center}
+.feature-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#edf1ff;font-size:23px}
+.stat{font-size:28px;font-weight:850;margin-top:12px}
+.welcome{padding:28px;background:linear-gradient(115deg,#152e86,#5941d7,#8b49e9);color:white;border-radius:22px;margin-bottom:20px}
+.welcome p{color:#e0e6ff}
+h1{font-size:28px;margin:0 0 8px}
+h2{font-size:19px}
+h3{font-size:16px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:23px 0 13px}
+.timer{text-align:center;padding:25px}
+.timer-display{font-size:65px;font-weight:850;letter-spacing:3px;color:var(--blue);margin:20px 0}
+.timer-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.chatbox{height:340px;overflow-y:auto;background:#f8f9ff;border-radius:14px;padding:15px;margin:14px 0}
+.message{padding:12px 14px;border-radius:13px;margin:9px 0;max-width:85%;line-height:1.5}
+.bot{background:white;border:1px solid #e8eafa}
+.user{background:#2864ed;color:white;margin-left:auto}
+.progress{height:9px;background:#e9edfa;border-radius:20px;overflow:hidden;margin-top:10px}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#277ef2,#8b42ed);border-radius:20px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #edf0f8}
+.bottomnav{display:none}
+.tag{font-size:12px;background:#edf1ff;color:#345ee0;padding:6px 10px;border-radius:20px}
+@media(max-width:850px){
+ .sidebar{display:none}
+ main{padding:18px 14px 90px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .two{grid-template-columns:1fr}
+ header{padding:0 15px}
+ .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e8eafa;justify-content:space-around;padding:9px 2px;z-index:10}
+ .bottomnav button{background:white;color:#68728d;font-size:11px;display:grid;gap:3px;justify-items:center}
+ .bottomnav button.active{color:var(--blue)}
+}
+@media(max-width:480px){
+ .grid{grid-template-columns:1fr 1fr;gap:10px}
+ .card{padding:13px}
+ .stat{font-size:22px}
+ .timer-display{font-size:53px}
+ h1{font-size:23px}
+ .welcome{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN / SIGNUP -->
+<section id="auth">
+ <div class="authbox">
+  <div class="logo">bhAi</div>
+  <div class="brand" style="text-align:center;margin:12px">bh<span>AI</span></div>
+  <p class="muted" style="text-align:center">Your Smart Study Companion</p>
+  <div id="loginForm">
+   <h2 style="text-align:center">Welcome Back!</h2>
+   <p class="muted small" style="text-align:center">Login to continue your learning journey.</p>
+   <input id="loginEmail" class="field" type="email" placeholder="Email address">
+   <input id="loginPass" class="field" type="password" placeholder="Password">
+   <p style="text-align:right"><a href="#" onclick="forgot()" class="small">Forgot password?</a></p>
+   <button class="primary" style="width:100%" onclick="login()">Login →</button>
+   <p class="small" style="text-align:center">New to bhAI? <a href="#" onclick="showSignup()">Create account</a></p>
+  </div>
+  <div id="signupForm" class="hidden">
+   <h2>Create Your Account</h2>
+   <input id="regName" class="field" placeholder="Full name">
+   <input id="regEmail" class="field" type="email" placeholder="Email address">
+   <input id="regPass" class="field" type="password" placeholder="Create password">
+   <select id="regClass" class="field">
+    <option value="">Select your class</option>
+    <option>Class 9</option><option>Class 10</option>
+    <option>Class 11</option><option>Class 12</option>
+    <option>Dropper</option><option>Other</option>
+   </select>
+   <button class="primary" style="width:100%" onclick="signup()">Create Account →</button>
+   <p class="small">Already registered? <a href="#" onclick="showLogin()">Login</a></p>
+  </div>
+  <p class="small muted" style="text-align:center;margin-top:22px">Learn Smarter. Ask Anything. Grow Together.</p>
+ </div>
+</section>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+<header>
+ <div style="display:flex;align-items:center;gap:10px">
+  <div class="logo">bhAi</div><div class="brand">bh<span>AI</span></div>
+ </div>
+ <div style="display:flex;align-items:center;gap:12px">
+  <span id="headerName" class="small"></span>
+  <button class="secondary" onclick="navigate('profile')">👤</button>
+ </div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+ <p class="muted small">MENU</p>
+ <div id="sideLinks"></div>
+ <div class="card" style="margin-top:25px;background:#f0f3ff">
+  <b>Keep growing! 🚀</b>
+  <p class="small muted">Every small step matters.</p>
+ </div>
+</aside>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+ <div class="welcome">
+  <span class="tag" style="background:#ffffff30;color:white">YOUR STUDY SPACE</span>
+  <h1 style="margin-top:17px">Hello, <span id="welcomeName">Student</span>! 👋</h1>
+  <p>Ready to learn something new today?</p>
+  <button class="primary" style="background:white;color:#3046b5" onclick="navigate('assistant')">Ask bhAI →</button>
+ </div>
+ <div class="grid">
+  <div class="card"><div class="muted small">Study Goals</div><div class="stat" id="goalStat">0/0</div><div class="small muted">Completed today</div></div>
+  <div class="card"><div class="muted small">Quiz Average</div><div class="stat" id="scoreStat">0%</div><div class="small muted">Your performance</div></div>
+  <div class="card"><div class="muted small">Saved Notes</div><div class="stat" id="noteStat">0</div><div class="small muted">Your knowledge bank</div></div>
+ </div>
+ <div class="section-head"><h2>What do you want to do?</h2></div>
+ <div class="grid" id="quickActions"></div>
+ <div class="section-head"><h2>Today's Study Goals</h2><button class="secondary" onclick="navigate('planner')">Manage</button></div>
+ <div class="card" id="homeGoals"></div>
+</section>
+
+<!-- AI ASSISTANT -->
+<section id="assistant" class="page">
+ <h1>AI Study Assistant 🤖</h1>
+ <p class="muted">Ask your doubts in Hindi or English.</p>
+ <div class="card">
+  <div id="chatbox" class="chatbox">
+   <div class="message bot">Namaste! 🙌 Main bhAI hoon. Aaj kya seekhna chahoge?</div>
+  </div>
+  <div style="display:flex;gap:8px">
+   <input id="chatInput" class="field" placeholder="Ask your question..." onkeydown="if(event.key==='Enter')sendChat()">
+   <button class="primary" onclick="sendChat()">➤</button>
+  </div>
+  <div class="small muted">Try: Explain Newton's laws / Explain photosynthesis</div>
+ </div>
+ <p class="small muted">AI answers require connecting an AI API or backend. The interface is ready.</p>
+</section>
+
+<!-- HOMEWORK -->
+<section id="homework" class="page">
+ <h1>Homework Help 📚</h1>
+ <p class="muted">Get step-by-step help with your subjects.</p>
+ <div class="card">
+  <select id="hwSubject" class="field">
+   <option>Physics</option><option>Chemistry</option><option>Mathematics</option><option>Biology</option><option>English</option>
+  </select>
+  <textarea id="hwQuestion" class="field" rows="5" placeholder="Write or paste your homework question..."></textarea>
+  <button class="primary" onclick="homeworkHelp()">Get Help →</button>
+  <div id="hwAnswer" class="card hidden" style="margin-top:15px"></div>
+ </div>
+</section>
+
+<!-- NOTES -->
+<section id="notes" class="page">
+ <h1>My Study Notes 📝</h1>
+ <p class="muted">Create and save your own revision notes.</p>
+ <div class="card">
+  <input id="noteTitle" class="field" placeholder="Note title">
+  <select id="noteSubject" class="field">
+   <option>Physics</option><option>Chemistry</option><option>Mathematics</option><option>Biology</option><option>Other</option>
+  </select>
+  <textarea id="noteContent" class="field" rows="5" placeholder="Write your notes here..."></textarea>
+  <button class="primary" onclick="saveNote()">Save Note</button>
+ </div>
+ <div class="section-head"><h2>Saved Notes</h2></div>
+ <div id="notesList"></div>
+</section>
+
+<!-- EXAM PREPARATION -->
+<section id="exams" class="page">
+ <h1>Exam Preparation 🎓</h1>
+ <p class="muted">Choose your exam and start preparing.</p>
+ <div class="grid" id="examGrid"></div>
+ <div class="card" style="margin-top:18px">
+  <h2>Smart Preparation</h2>
+  <p class="muted">Set a target, revise consistently and practice questions.</p>
+  <button class="primary" onclick="navigate('planner')">Create Study Plan →</button>
+ </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="page">
+ <h1>Practice & Quiz 🧠</h1>
+ <p class="muted">Test your knowledge and improve every day.</p>
+ <div class="card">
+  <div class="item"><b id="quizCount">Question 1 of 5</b><span class="tag">Practice</span></div>
+  <h2 id="question">Loading question...</h2>
+  <div id="options"></div>
+  <p id="quizFeedback" class="small"></p>
+  <button class="primary" id="nextQuestion" onclick="nextQ()" disabled>Next Question →</button>
+ </div>
+ <div id="quizResult" class="card hidden" style="margin-top:15px"></div>
+ <button class="secondary" style="margin-top:15px" onclick="startQuiz()">Restart Quiz</button>
+</section>
+
+<!-- TIMER -->
+<section id="timer" class="page">
+ <h1>Focus Timer ⏱️</h1>
+ <p class="muted">Focus on your goals. Take one step at a time.</p>
+ <div class="card timer">
+  <span class="tag">FOCUS SESSION</span>
+  <div id="timerDisplay" class="timer-display">25:00</div>
+  <p class="muted">Set your own study duration</p>
+  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+   <button class="secondary" onclick="setTimer(15)">15 min</button>
+   <button class="secondary" onclick="setTimer(25)">25 min</button>
+   <button class="secondary" onclick="setTimer(45)">45 min</button>
+   <button class="secondary" onclick="setTimer(60)">60 min</button>
+  </div>
+  <div style="max-width:250px;margin:15px auto">
+   <label class="small muted">Custom minutes</label>
+   <input id="customMinutes" class="field" type="number" min="1" max="180" value="25">
+   <button class="secondary" onclick="setCustomTimer()">Set Custom Time</button>
+  </div>
+  <div class="timer-controls">
+   <button class="primary" id="timerStart" onclick="toggleTimer()">▶ Start</button>
+   <button class="secondary" onclick="resetTimer()">↻ Reset</button>
+  </div>
+  <p id="timerStatus" class="muted small">Ready when you are!</p>
+ </div>
+</section>
+
+<!-- PLANNER -->
+<section id="planner" class="page">
+ <h1>Study Planner 📅</h1>
+ <p class="muted">Organize your daily study goals.</p>
+ <div class="card">
+  <input id="goalInput" class="field" placeholder="What do you want to complete?">
+  <button class="primary" onclick="addGoal()">+ Add Goal</button>
+ </div>
+ <div class="section-head"><h2>Your Daily Goals</h2></div>
+ <div class="card" id="goalsList"></div>
+</section>
+
+<!-- PROGRESS -->
+<section id="progress" class="page">
+ <h1>My Progress 📈</h1>
+ <p class="muted">Track your learning journey.</p>
+ <div class="grid">
+  <div class="card"><div class="muted small">Goals completed</div><div class="stat" id="progressGoals">0</div></div>
+  <div class="card"><div class="muted small">Quizzes attempted</div><div class="stat" id="progressQuizzes">0</div></div>
+  <div class="card"><div class="muted small">Average score</div><div class="stat" id="progressScore">0%</div></div>
+ </div>
+ <div class="card" style="margin-top:18px">
+  <h2>Learning Summary</h2>
+  <p id="summaryText" class="muted">Start studying to see your progress here.</p>
+ </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="page">
+ <h1>My Profile 👤</h1>
+ <div class="card">
+  <div class="logo" style="margin:auto">bhAi</div>
+  <h2 id="profileName" style="text-align:center">Student</h2>
+  <p id="profileEmail" class="muted" style="text-align:center"></p>
+  <div class="item"><span>Class / Stage</span><b id="profileClass">—</b></div>
+  <div class="item"><span>Application</span><b>bhAI</b></div>
+  <button class="secondary" style="width:100%;margin-top:15px" onclick="logout()">Logout</button>
+ </div>
+</section>
+
+</main>
+</div>
+
+<nav id="bottomNav" class="bottomnav"></nav>
+</div>
+
+<script>
+// STORAGE
+const get=(key,def)=>JSON.parse(localStorage.getItem(key)||JSON.stringify(def));
+const put=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+let user=null,goals=[],notes=[],scores=[];
+
+const sections=[
+ ['home','🏠','Home'],['assistant','🤖','AI Assistant'],
+ ['homework','📚','Homework Help'],['notes','📝','Study Notes'],
+ ['exams','🎓','Exam Prep'],['quiz','🧠','Practice & Quiz'],
+ ['timer','⏱️','Focus Timer'],['planner','📅','Study Planner'],
+ ['progress','📈','My Progress'],['profile','👤','Profile']
+];
+
+function buildNavigation(){
+ document.getElementById('sideLinks').innerHTML=sections.map(s=>
+ `<button class="nav" data-page="${s[0]}" onclick="navigate('${s[0]}')">${s[1]} ${s[2]}</button>`).join('');
+ document.getElementById('bottomNav').innerHTML=sections.filter((s,i)=>[0,1,5,6,9].includes(i)).map(s=>
+ `<button data-page="${s[0]}" onclick="navigate('${s[0]}')"><span>${s[1]}</span>${s[2]}</button>`).join('');
+ document.getElementById('quickActions').innerHTML=sections.slice(1,9).map(s=>
+ `<div class="card feature" onclick="navigate('${s[0]}')" style="cursor:pointer"><div class="feature-icon">${s[1]}</div><div><b>${s[2]}</b><p class="small muted">Explore now →</p></div></div>`).join('');
+ document.getElementById('examGrid').innerHTML=[
+ ['📘','Board Exams','Class 9–12'],['⚛️','JEE Main + Advanced','Engineering'],
+ ['🩺','NEET','Medical'],['🏛️','UPSC','Civil Services'],
+ ['🏢','SSC','Government Exams'],['🌍','Other Exams','Your goals']
+ ].map(x=>`<div class="card feature"><div class="feature-icon">${x[0]}</div><div><b>${x[1]}</b><p class="small muted">${x[2]}</p><button class="secondary small" onclick="chooseExam('${x[1]}')">Select →</button></div></div>`).join('');
+}
+function navigate(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ refresh();
+ window.scrollTo(0,0);
+}
+
+// AUTH DEMO
+function showSignup(){
+ loginForm.classList.add('hidden');signupForm.classList.remove('hidden');
+}
+function showLogin(){
+ signupForm.classList.add('hidden');loginForm.classList.remove('hidden');
+}
+function signup(){
+ const name=regName.value.trim(),email=regEmail.value.trim().toLowerCase(),pass=regPass.value,cls=regClass.value;
+ if(!name||!email||!pass||!cls)return alert('Please complete all fields.');
+ if(pass.length<6)return alert('Password must be at least 6 characters.');
+ const users=get('bhaiUsers',{});
+ if(users[email])return alert('Account already exists. Please login.');
+ users[email]={name,email,pass,cls};put('bhaiUsers',users);
+ alert('Account created! Please login.');
+ showLogin();
+}
+function login(){
+ const email=loginEmail.value.trim().toLowerCase(),pass=loginPass.value;
+ const users=get('bhaiUsers',{});
+ if(!users[email]||users[email].pass!==pass)return alert('Incorrect email or password. Please sign up first.');
+ session(email);
+}
+function session(email){
+ user=get('bhaiUsers',{})[email];
+ if(!user)return;
+ put('bhaiSession',email);
+ startApp();
+}
+function startApp(){
+ auth.classList.add('hidden');app.classList.remove('hidden');
+ goals=get('goals_'+user.email,[]);
+ notes=get('notes_'+user.email,[]);
+ scores=get('scores_'+user.email,[]);
+ headerName.textContent=user.name;
+ welcomeName.textContent=user.name.split(' ')[0];
+ profileName.textContent=user.name;
+ profileEmail.textContent=user.email;
+ profileClass.textContent=user.cls;
+ buildNavigation();refresh();startQuiz();
+}
+function logout(){
+ put('bhaiSession',null);user=null;
+ app.classList.add('hidden');auth.classList.remove('hidden');
+}
+function forgot(){alert('For a real password reset, connect an email authentication service.');}
+
+// GOALS
+function addGoal(){
+ const val=goalInput.value.trim();
+ if(!val)return;
+ goals.push({text:val,done:false});
+ saveGoals();goalInput.value='';
+}
+function saveGoals(){put('goals_'+user.email,goals);renderGoals();refresh();}
+function renderGoals(){
+ goalsList.innerHTML=goals.length?goals.map((g,i)=>
+ `<div class="item"><label><input type="checkbox" ${g.done?'checked':''} onchange="toggleGoal(${i})"> ${escapeHTML(g.text)}</label><button onclick="deleteGoal(${i})">🗑️</button></div>`).join(''):'<p class="muted">No goals yet. Add your first goal!</p>';
+ homeGoals.innerHTML=goals.length?goals.slice(0,5).map((g,i)=>
+ `<div class="item"><label><input type="checkbox" ${g.done?'checked':''} onchange="toggleGoal(${i})"> ${escapeHTML(g.text)}</label><span class="small">${g.done?'Done ✓':'Pending'}</span></div>`).join(''):'<p class="muted">Your study goals will appear here.</p>';
+}
+function toggleGoal(i){goals[i].done=!goals[i].done;saveGoals();}
+function deleteGoal(i){goals.splice(i,1);saveGoals();}
+
+// NOTES
+function saveNote(){
+ const title=noteTitle.value.trim(),content=noteContent.value.trim();
+ if(!title||!content)return alert('Add a title and note content.');
+ notes.unshift({title,content,subject:noteSubject.value});
+ put('notes_'+user.email,notes);
+ noteTitle.value='';noteContent.value='';renderNotes();refresh();
+}
+function renderNotes(){
+ notesList.innerHTML=notes.length?notes.map((n,i)=>
+ `<div class="card" style="margin:12px 0"><span class="tag">${escapeHTML(n.subject)}</span><h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.content).replace(/\n/g,'<br>')}</p><button class="secondary" onclick="deleteNote(${i})">Delete</button></div>`).join(''):'<p class="muted">No notes saved yet.</p>';
+}
+function deleteNote(i){notes.splice(i,1);put('notes_'+user.email,notes);renderNotes();refresh();}
+
+// QUIZ
+const questions=[
+ {q:'What is Newton’s First Law also called?',o:['Law of Inertia','Law of Motion','Law of Gravity','Law of Energy'],a:0},
+ {q:'What is the SI unit of force?',o:['Joule','Newton','Watt','Pascal'],a:1},
+ {q:'What is the value of acceleration due to gravity near Earth?',o:['9.8 m/s²','5 m/s²','12 m/s²','2 m/s²'],a:0},
+ {q:'Which gas do plants absorb during photosynthesis?',o:['Oxygen','Nitrogen','Carbon dioxide','Hydrogen'],a:2},
+ {q:'What is the chemical formula of water?',o:['CO2','H2O','O2','NaCl'],a:1}
+];
+let qi=0,correct=0,answered=false;
+function startQuiz(){
+ qi=0;correct=0;answered=false;
+ quizResult.classList.add('hidden');nextQuestion.disabled=true;
+ showQ();
+}
+function showQ(){
+ const q=questions[qi];quizCount.textContent=`Question ${qi+1} of ${questions.length}`;
+ question.textContent=q.q;quizFeedback.textContent='';
+ options.innerHTML=q.o.map((x,i)=>
+ `<button class="secondary" style="display:block;width:100%;text-align:left;margin:8px 0" onclick="answerQ(${i})">${String.fromCharCode(65+i)}. ${x}</button>`).join('');
+ nextQuestion.textContent=qi===questions.length-1?'Finish Quiz':'Next Question →';
+}
+function answerQ(i){
+ if(answered)return;answered=true;
+ const q=questions[qi];
+ if(i===q.a){correct++;quizFeedback.textContent='Correct! 🎉';quizFeedback.style.color='green';}
+ else{quizFeedback.textContent='Not quite. Correct answer: '+q.o[q.a];quizFeedback.style.color='red';}
+ [...options.children].forEach((b,j)=>{b.disabled=true;if(j===q.a)b.style.background='#c9f4dc';});
+ nextQuestion.disabled=false;
+}
+function nextQ(){
+ if(!answered)return;
+ if(qi<questions.length-1){qi++;answered=false;nextQuestion.disabled=true;showQ();}
+ else{
+  const score=Math.round(correct/questions.length*100);
+  scores.push(score);put('scores_'+user.email,scores);
+  quizResult.classList.remove('hidden');
+  quizResult.innerHTML=`<h2>Quiz Completed! 🎉</h2><div class="stat">${score}%</div><p>You scored ${correct} out of ${questions.length}.</p><button class="primary" onclick="startQuiz()">Try Again</button>`;
+  nextQuestion.disabled=true;refresh();
+ }
+}
+
+// TIMER
+let remaining=1500,interval=null;
+function displayTimer(){
+ timerDisplay.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+}
+function setTimer(m){
+ if(interval)clearInterval(interval);
+ interval=null;remaining=m*60;timerStart.textContent='▶ Start';
+ timerStatus.textContent='Ready when you are!';displayTimer();
+}
+function setCustomTimer(){
+ const m=Number(customMinutes.value);
+ if(!Number.isInteger(m)||m<1||m>180)return alert('Enter between 1 and 180 minutes.');
+ setTimer(m);
+}
+function toggleTimer(){
+ if(interval){clearInterval(interval);interval=null;timerStart.textContent='▶ Resume';timerStatus.textContent='Paused';return;}
+ if(remaining<=0)return;
+ timerStart.textContent='Ⅱ Pause';timerStatus.textContent='Stay focused! 💪';
+ interval=setInterval(()=>{
+  remaining--;displayTimer();
+  if(remaining<=0){
+   clearInterval(interval);interval=null;
+   timerStart.textContent='▶ Start';
+   timerStatus.textContent='Session completed! Great work! 🎉';
+   alert('Focus session completed! Take a short break.');
+  }
+ },1000);
+}
+function resetTimer(){
+ if(interval)clearInterval(interval);
+ interval=null;remaining=1500;
+ timerStart.textContent='▶ Start';timerStatus.textContent='Timer reset.';
+ displayTimer();
+}
+
+// STUDY ASSISTANT DEMO
+function sendChat(){
+ const val=chatInput.value.trim();if(!val)return;
+ addMessage(val,'user');chatInput.value='';
+ addMessage('I received your question! Connect the bhAI AI backend to generate real, personalized explanations.','bot');
+}
+function addMessage(text,cls){
+ const div=document.createElement('div');div.className='message '+cls;div.textContent=text;
+ chatbox.appendChild(div);chatbox.scrollTop=chatbox.scrollHeight;
+}
+function homeworkHelp(){
+ const q=hwQuestion.value.trim();if(!q)return alert('Enter your question.');
+ hwAnswer.classList.remove('hidden');
+ hwAnswer.innerHTML='<b>Subject: '+escapeHTML(hwSubject.value)+'</b><p>Your question has been received. Connect an AI model API to generate a complete step-by-step solution.</p>';
+}
+function chooseExam(name){alert(name+' selected! Connect this to your personalized exam preparation system.');}
+
+// DASHBOARD
+function refresh(){
+ if(!user)return;
+ const completed=goals.filter(g=>g.done).length;
+ const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+ goalStat.textContent=completed+'/'+goals.length;
+ scoreStat.textContent=avg+'%';noteStat.textContent=notes.length;
+ progressGoals.textContent=completed;
+ progressQuizzes.textContent=scores.length;
+ progressScore.textContent=avg+'%';
+ summaryText.textContent=`You have completed ${completed} goals, saved ${notes.length} notes and attempted ${scores.length} quizzes. Keep learning!`;
+ renderGoals();renderNotes();
+}
+function escapeHTML(str){
+ return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// INITIALIZE
+buildNavigation();
+const savedEmail=get('bhaiSession',null);
+if(savedEmail&&get('bhaiUsers',{})[savedEmail]){
+ session(savedEmail);
+}
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>bhAI - Login</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
