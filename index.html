@@ -828,7 +828,7 @@ $('make').onclick=()=>{const s=$('subs').value.split(',').map(x=>x.trim()).filte
 if(!s.length||!(h>0)){$('out').textContent='Enter your subjects and hours first.';return}
 s.forEach(x=>{const li=document.createElement('li');li.textContent=`${x}: ${Math.round(h*60/s.length)} minutes`;li.contentEditable=true;$('out').append(li)})};
 let end,tick;
-$('timer').onclick=()=>{if(tick){clearInterval(tick);tick=0;$('time').textContent='25:00';$('timer').textContent='Start focus';return}
+$('timer').onclick=()=>{if(tick){clearInterval(tick);tick=0;$('time').textContent='60:00';$('timer').textContent='Start focus';return}
 end=Date.now()+15e5;$('timer').textContent='Stop';tick=setInterval(()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('time').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(!s){clearInterval(tick);tick=0;$('timer').textContent='Start focus'}},500)};
 
 try{$('note').value=localStorage.getItem('bhai-note')||''}catch{}
